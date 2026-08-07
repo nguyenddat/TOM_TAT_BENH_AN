@@ -137,20 +137,20 @@ export default function ClinicalInsightsPanel({ patientId }: { patientId?: strin
   }
 
   return (
-    <div className="bg-white border border-outline-variant rounded-[8px] overflow-hidden shadow-card flex flex-col">
-      <div className="flex items-center justify-between px-[18px] py-[14px] border-b border-outline-variant">
+    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm flex flex-col">
+      <div className="flex items-center justify-between px-[18px] py-[14px] border-b border-border">
         <div className="flex items-center gap-[9px]">
           <span className="w-[26px] h-[26px] rounded-[4px] bg-primary-container text-primary flex items-center justify-center flex-none">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
               <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>
             </svg>
           </span>
-          <h3 className="text-[14px] font-bold text-on-surface">Hỏi đáp lâm sàng</h3>
+          <h3 className="text-[14px] font-bold text-foreground">Hỏi đáp lâm sàng</h3>
         </div>
         {history.length > 0 && (
           <button
             onClick={() => { setMessages([]); setHistory([]) }}
-            className="text-[11px] font-semibold text-on-surface-variant hover:text-error transition-colors"
+            className="text-[11px] font-semibold text-muted-foreground hover:text-error transition-colors"
           >
             Xóa hội thoại
           </button>
@@ -162,7 +162,7 @@ export default function ClinicalInsightsPanel({ patientId }: { patientId?: strin
         className="min-h-[260px] max-h-[480px] overflow-y-auto px-[18px] py-4 flex flex-col gap-3"
       >
         {messages.length === 0 ? (
-          <div className="m-auto text-center text-on-surface-variant py-6 opacity-70">
+          <div className="m-auto text-center text-muted-foreground py-6 opacity-70">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" className="mx-auto opacity-70">
               <path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>
             </svg>
@@ -236,7 +236,7 @@ export default function ClinicalInsightsPanel({ patientId }: { patientId?: strin
                         value={msg.fb.reason}
                         onChange={(e) => setMsgReason(msg.id, e.target.value)}
                         placeholder="Câu trả lời chưa đúng ở đâu? (không bắt buộc)"
-                        className="w-full h-[42px] text-[12px] border border-[#f0d3cd] rounded-md p-[6px] resize-none outline-none font-[inherit] bg-white text-on-surface"
+                        className="w-full h-[42px] text-[12px] border border-[#f0d3cd] rounded-md p-[6px] resize-none outline-none font-[inherit] bg-card text-foreground"
                       />
                       <button
                         onClick={() => sendMsgReason(msg.id)}
@@ -253,14 +253,14 @@ export default function ClinicalInsightsPanel({ patientId }: { patientId?: strin
         )}
       </div>
 
-      <div className="px-[18px] py-3 border-t border-outline-variant flex gap-2">
+      <div className="px-[18px] py-3 border-t border-border flex gap-2">
         <input
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && handleSend()}
           placeholder="Hỏi về bệnh nhân…"
-          className="flex-1 px-3 py-[10px] border border-outline-variant rounded-[5px] text-[13px] outline-none font-[inherit] text-on-surface bg-white focus:border-primary transition-colors"
+          className="flex-1 px-3 py-[10px] border border-border rounded-[5px] text-[13px] outline-none font-[inherit] text-foreground bg-card focus:border-primary transition-colors"
         />
         <button
           onClick={handleSend}

@@ -37,19 +37,19 @@ export default function PatientPage() {
   }, [patientId])
 
   return (
-    <main className="flex flex-col min-h-screen">
+    <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <div
-        className="max-w-[1320px] mx-auto w-full px-6 py-6 flex-1"
-        style={{ display: 'grid', gridTemplateColumns: '1fr 400px', gap: '20px', alignItems: 'start' }}
+      <main
+        className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-4 lg:px-6 py-3 lg:py-4 pb-6"
+        style={{ display: 'grid', gridTemplateColumns: '1fr 400px', gap: '16px', alignItems: 'start' }}
       >
         <PatientData data={data} loading={loading} error={error} patientId={patientId} />
-        <div className="flex flex-col gap-4" style={{ position: 'sticky', top: '84px' }}>
+        <div className="flex flex-col gap-2.5" style={{ position: 'sticky', top: '84px' }}>
           <PatientSummaryPanel key={`summary-${patientId}`} patientId={patientId} />
           <ClinicalInsightsPanel key={`chat-${patientId}`} patientId={patientId} />
         </div>
-      </div>
+      </main>
       <Footer />
-    </main>
+    </div>
   )
 }

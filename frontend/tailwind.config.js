@@ -8,72 +8,72 @@ export default {
   			primary: '#2f6fed',
   			'primary-foreground': '#ffffff',
   			'on-primary': '#ffffff',
-  			'primary-container': '#eef4fe',
-  			'on-primary-container': '#16263d',
+  			'primary-container': 'var(--app-primary-container)',
+  			'on-primary-container': 'var(--app-on-primary-container)',
   			secondary: '#0d9488',
   			'secondary-foreground': '#ffffff',
   			'on-secondary': '#ffffff',
   			'secondary-container': '#cdf5f0',
   			'on-secondary-container': '#0f5044',
-  			background: '#f5f8fc',
-  			'on-background': '#16263d',
-  			surface: '#f5f8fc',
-  			'surface-bright': '#ffffff',
-  			'surface-dim': '#e4eaf2',
-  			'surface-variant': '#eef4fe',
-  			'surface-container': '#f1f5fb',
-  			'surface-container-low': '#f5f8fc',
-  			'surface-container-high': '#e9eff8',
-  			'surface-container-highest': '#e4eaf2',
-  			'surface-container-lowest': '#ffffff',
-  			outline: '#c5d1dc',
-  			'outline-variant': '#e4eaf2',
-  			'on-surface': '#16263d',
-  			'on-surface-variant': '#8696ab',
+  			background: 'var(--app-background)',
+  			'on-background': 'var(--app-on-background)',
+  			surface: 'var(--app-surface)',
+  			'surface-bright': 'var(--app-surface-bright)',
+  			'surface-dim': 'var(--app-surface-dim)',
+  			'surface-variant': 'var(--app-surface-variant)',
+  			'surface-container': 'var(--app-surface-container)',
+  			'surface-container-low': 'var(--app-surface-container-low)',
+  			'surface-container-high': 'var(--app-surface-container-high)',
+  			'surface-container-highest': 'var(--app-surface-container-highest)',
+  			'surface-container-lowest': 'var(--app-surface-container-lowest)',
+  			outline: 'var(--app-outline)',
+  			'outline-variant': 'var(--app-outline-variant)',
+  			'on-surface': 'var(--app-on-surface)',
+  			'on-surface-variant': 'var(--app-on-surface-variant)',
   			error: '#dc2626',
   			'on-error': '#ffffff',
   			'error-container': '#fef2f2',
   			'on-error-container': '#7f1d1d',
-  			foreground: 'hsl(var(--foreground))',
+  			foreground: 'var(--foreground)',
   			card: {
-  				DEFAULT: 'hsl(var(--card))',
-  				foreground: 'hsl(var(--card-foreground))'
+  				DEFAULT: 'var(--card)',
+  				foreground: 'var(--card-foreground)'
   			},
   			popover: {
-  				DEFAULT: 'hsl(var(--popover))',
-  				foreground: 'hsl(var(--popover-foreground))'
+  				DEFAULT: 'var(--popover)',
+  				foreground: 'var(--popover-foreground)'
   			},
   			muted: {
-  				DEFAULT: 'hsl(var(--muted))',
-  				foreground: 'hsl(var(--muted-foreground))'
+  				DEFAULT: 'var(--muted)',
+  				foreground: 'var(--muted-foreground)'
   			},
   			accent: {
-  				DEFAULT: 'hsl(var(--accent))',
-  				foreground: 'hsl(var(--accent-foreground))'
+  				DEFAULT: 'var(--accent)',
+  				foreground: 'var(--accent-foreground)'
   			},
   			destructive: {
-  				DEFAULT: 'hsl(var(--destructive))',
-  				foreground: 'hsl(var(--destructive-foreground))'
+  				DEFAULT: 'var(--destructive)',
+  				foreground: 'var(--destructive-foreground)'
   			},
-  			border: 'hsl(var(--border))',
-  			input: 'hsl(var(--input))',
-  			ring: 'hsl(var(--ring))',
+  			border: 'var(--border)',
+  			input: 'var(--input)',
+  			ring: 'var(--ring)',
   			chart: {
-  				'1': 'hsl(var(--chart-1))',
-  				'2': 'hsl(var(--chart-2))',
-  				'3': 'hsl(var(--chart-3))',
-  				'4': 'hsl(var(--chart-4))',
-  				'5': 'hsl(var(--chart-5))'
+  				'1': 'var(--chart-1)',
+  				'2': 'var(--chart-2)',
+  				'3': 'var(--chart-3)',
+  				'4': 'var(--chart-4)',
+  				'5': 'var(--chart-5)'
   			},
   			sidebar: {
-  				DEFAULT: 'hsl(var(--sidebar))',
-  				foreground: 'hsl(var(--sidebar-foreground))',
-  				primary: 'hsl(var(--sidebar-primary))',
-  				'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-  				accent: 'hsl(var(--sidebar-accent))',
-  				'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-  				border: 'hsl(var(--sidebar-border))',
-  				ring: 'hsl(var(--sidebar-ring))'
+  				DEFAULT: 'var(--sidebar)',
+  				foreground: 'var(--sidebar-foreground)',
+  				primary: 'var(--sidebar-primary)',
+  				'primary-foreground': 'var(--sidebar-primary-foreground)',
+  				accent: 'var(--sidebar-accent)',
+  				'accent-foreground': 'var(--sidebar-accent-foreground)',
+  				border: 'var(--sidebar-border)',
+  				ring: 'var(--sidebar-ring)'
   			}
   		},
   		borderRadius: {

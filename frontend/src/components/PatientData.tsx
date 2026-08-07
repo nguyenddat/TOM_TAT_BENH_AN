@@ -299,14 +299,14 @@ function DataTable({ value, headerMap, dateKeys }: { value: string; headerMap: R
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border border-outline-variant">
+    <div className="overflow-x-auto rounded-md border border-border">
       <table className="w-full text-xs border-collapse">
         <thead>
-          <tr className="bg-surface-container-low">
+          <tr className="bg-muted">
             {parsed.headers.map((h, i) => (
               <th
                 key={i}
-                className="text-left px-sm py-xs font-semibold text-on-surface-variant border-b border-outline-variant text-[11px] uppercase tracking-wide whitespace-nowrap"
+                className="text-left px-sm py-xs font-semibold text-muted-foreground border-b border-border text-[11px] uppercase tracking-wide whitespace-nowrap"
               >
                 {h}
               </th>
@@ -315,10 +315,10 @@ function DataTable({ value, headerMap, dateKeys }: { value: string; headerMap: R
         </thead>
         <tbody>
           {parsed.rows.map((row, i) => (
-            <tr key={i} className={i % 2 === 0 ? 'bg-white' : 'bg-surface-container-low/30'}>
+            <tr key={i} className={i % 2 === 0 ? 'bg-card' : 'bg-muted/30'}>
               {row.map((cell, j) => (
-                <td key={j} className="px-sm py-xs text-on-surface border-b border-outline-variant/50 align-top">
-                  {cell || <span className="text-on-surface-variant/40 italic">—</span>}
+                <td key={j} className="px-sm py-xs text-foreground border-b border-border/50 align-top">
+                  {cell || <span className="text-muted-foreground/40 italic">—</span>}
                 </td>
               ))}
             </tr>
@@ -343,7 +343,7 @@ function CdhaAccordion({ value }: { value: string }) {
 
   if (!items) {
     return (
-      <pre className="text-xs text-on-surface font-mono bg-surface-container-low rounded-md p-md leading-relaxed whitespace-pre-wrap break-all col-span-2">
+      <pre className="text-xs text-foreground font-mono bg-muted rounded-md p-md leading-relaxed whitespace-pre-wrap break-all col-span-2">
         {value}
       </pre>
     )
@@ -356,14 +356,14 @@ function CdhaAccordion({ value }: { value: string }) {
         const date = rawDate ? formatDMY(rawDate) : `#${i + 1}`
         const description = item['mo_ta'] || item['Mô tả'] || ''
         return (
-          <details key={i} className="group rounded-md border border-outline-variant overflow-hidden">
-            <summary className="flex items-center justify-between gap-md px-md py-sm cursor-pointer select-none bg-surface-container-low/50 hover:bg-surface-container-low list-none">
-              <span className="text-xs font-semibold text-on-surface">{date}</span>
-              <span className="material-symbols-outlined text-[16px] text-on-surface-variant transition-transform group-open:rotate-180">
+          <details key={i} className="group rounded-md border border-border overflow-hidden">
+            <summary className="flex items-center justify-between gap-md px-md py-sm cursor-pointer select-none bg-muted/50 hover:bg-muted list-none">
+              <span className="text-xs font-semibold text-foreground">{date}</span>
+              <span className="material-symbols-outlined text-[16px] text-muted-foreground transition-transform group-open:rotate-180">
                 expand_more
               </span>
             </summary>
-            <div className="px-md py-sm bg-white text-sm text-on-surface leading-relaxed whitespace-pre-wrap">
+            <div className="px-md py-sm bg-card text-sm text-foreground leading-relaxed whitespace-pre-wrap">
               {description || <Empty />}
             </div>
           </details>
@@ -384,13 +384,13 @@ function FieldValue({ field, value }: { field: FieldDef; value: string }) {
 
   if (field.type === 'gender') {
     const display = value === '1' ? 'Nam' : value === '2' ? 'Nữ' : value
-    return <span className="text-[13px] text-on-surface">{display || <Empty />}</span>
+    return <span className="text-[13px] text-foreground">{display || <Empty />}</span>
   }
 
   if (field.type === 'bool') {
     const display = isEmpty ? 'Không' : value === '0' ? 'Không' : 'Có'
     return (
-      <span className={`text-[13px] font-medium ${display === 'Có' ? 'text-primary' : 'text-on-surface-variant'}`}>
+      <span className={`text-[13px] font-medium ${display === 'Có' ? 'text-primary' : 'text-muted-foreground'}`}>
         {display}
       </span>
     )
@@ -399,7 +399,7 @@ function FieldValue({ field, value }: { field: FieldDef; value: string }) {
   if (field.type === 'long') {
     if (isEmpty) return <Empty />
     return (
-      <p className="text-[13px] text-on-surface leading-relaxed whitespace-pre-wrap col-span-2">{value}</p>
+      <p className="text-[13px] text-foreground leading-relaxed whitespace-pre-wrap col-span-2">{value}</p>
     )
   }
 
@@ -426,7 +426,7 @@ function FieldValue({ field, value }: { field: FieldDef; value: string }) {
   if (field.type === 'list') {
     if (isEmpty) return <Empty />
     return (
-      <pre className="text-xs text-on-surface font-mono bg-surface-container-low rounded-md p-md leading-relaxed whitespace-pre-wrap break-all col-span-2">
+      <pre className="text-xs text-foreground font-mono bg-muted rounded-md p-md leading-relaxed whitespace-pre-wrap break-all col-span-2">
         {value}
       </pre>
     )
@@ -434,15 +434,15 @@ function FieldValue({ field, value }: { field: FieldDef; value: string }) {
 
   if (field.type === 'datetime') {
     const formatted = isEmpty ? '' : formatDateTime(value)
-    return <span className="text-[13px] text-on-surface">{formatted || <Empty />}</span>
+    return <span className="text-[13px] text-foreground">{formatted || <Empty />}</span>
   }
 
   const display = field.unit ? `${formatNumber(value)} ${field.unit}` : value
-  return <span className="text-[13px] text-on-surface">{isEmpty ? <Empty /> : display}</span>
+  return <span className="text-[13px] text-foreground">{isEmpty ? <Empty /> : display}</span>
 }
 
 function Empty() {
-  return <span className="text-xs text-on-surface-variant/40 italic">—</span>
+  return <span className="text-xs text-muted-foreground/40 italic">—</span>
 }
 
 function VitalsGrid({ section, data }: { section: SectionDef; data: Record<string, string> }) {
@@ -462,20 +462,20 @@ function VitalsGrid({ section, data }: { section: SectionDef; data: Record<strin
   if (vitals.length === 0) return null
 
   return (
-    <div className="bg-white border border-outline-variant rounded-[8px] overflow-hidden shadow-card">
-      <div className="flex items-center gap-[9px] px-[18px] py-[14px] border-b border-outline-variant">
+    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+      <div className="flex items-center gap-[9px] px-[18px] py-[14px] border-b border-border">
         <span className="w-[26px] h-[26px] rounded-[4px] bg-primary-container text-primary flex items-center justify-center flex-none">
           <span className="material-symbols-outlined text-[14px]">{section.icon}</span>
         </span>
-        <h4 className="text-[14px] font-bold text-on-surface">{section.title}</h4>
+        <h4 className="text-[14px] font-bold text-foreground">{section.title}</h4>
       </div>
       <div className="p-[14px] grid grid-cols-3 gap-[10px]">
         {vitals.map((v) => (
-          <div key={v.l} className="border border-outline-variant rounded-[6px] px-[13px] py-[11px] bg-surface-container-low">
-            <div className="text-[10px] uppercase tracking-[0.05em] text-on-surface-variant font-semibold">{v.l}</div>
+          <div key={v.l} className="border border-border rounded-[6px] px-[13px] py-[11px] bg-muted">
+            <div className="text-[10px] uppercase tracking-[0.05em] text-muted-foreground font-semibold">{v.l}</div>
             <div className="flex items-baseline gap-1 mt-[5px]">
-              <span className="text-[19px] font-bold text-on-surface">{v.v}</span>
-              <span className="text-[11px] text-on-surface-variant">{v.u}</span>
+              <span className="text-[19px] font-bold text-foreground">{v.v}</span>
+              <span className="text-[11px] text-muted-foreground">{v.u}</span>
             </div>
           </div>
         ))}
@@ -488,7 +488,7 @@ function InlineField({ field, value }: { field: FieldDef; value: string }) {
   return (
     <div className="flex-1 min-w-0 flex gap-3">
       <div className="w-[130px] flex-none">
-        <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-[0.05em]">
+        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.05em]">
           {field.label}
         </span>
       </div>
@@ -534,12 +534,12 @@ function SectionCard({ section, data }: { section: SectionDef; data: Record<stri
   }
 
   return (
-    <div className="bg-white border border-outline-variant rounded-[8px] overflow-hidden shadow-card">
-      <div className="flex items-center gap-[9px] px-[18px] py-[14px] border-b border-outline-variant">
+    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+      <div className="flex items-center gap-[9px] px-[18px] py-[14px] border-b border-border">
         <span className="w-[26px] h-[26px] rounded-[4px] bg-primary-container text-primary flex items-center justify-center flex-none">
           <span className="material-symbols-outlined text-[14px]">{section.icon}</span>
         </span>
-        <h4 className="text-[14px] font-bold text-on-surface">{section.title}</h4>
+        <h4 className="text-[14px] font-bold text-foreground">{section.title}</h4>
       </div>
       <div className="px-[18px] pb-3">
         <div className="flex flex-col">
@@ -554,7 +554,7 @@ function SectionCard({ section, data }: { section: SectionDef; data: Record<stri
                 </div>
               ) : (
                 <div className="flex flex-col gap-1 w-full">
-                  <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-[0.05em]">
+                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.05em]">
                     {row.field.label}
                   </span>
                   <FieldValue field={row.field} value={data[row.field.key] ?? ''} />
@@ -571,7 +571,7 @@ function SectionCard({ section, data }: { section: SectionDef; data: Record<stri
               >
                 {isLongOrTable(field) ? (
                   <div className="flex flex-col gap-1 w-full">
-                    <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-[0.05em]">
+                    <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.05em]">
                       {field.label}
                     </span>
                     <FieldValue field={field} value={value} />
@@ -579,7 +579,7 @@ function SectionCard({ section, data }: { section: SectionDef; data: Record<stri
                 ) : (
                   <>
                     <div className="w-[160px] flex-none">
-                      <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-[0.05em]">
+                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.05em]">
                         {field.label}
                       </span>
                     </div>
@@ -599,13 +599,13 @@ function SectionCard({ section, data }: { section: SectionDef; data: Record<stri
 
 function Skeleton() {
   return (
-    <div className="flex flex-col gap-4 animate-pulse">
+    <div className="flex flex-col gap-2.5 animate-pulse">
       {[...Array(4)].map((_, i) => (
-        <div key={i} className="bg-white border border-outline-variant rounded-[8px] shadow-card p-lg">
-          <div className="h-4 bg-surface-container rounded w-40 mb-md" />
+        <div key={i} className="bg-card border border-border rounded-xl shadow-sm p-lg">
+          <div className="h-4 bg-muted rounded w-40 mb-md" />
           <div className="space-y-sm">
             {[...Array(4)].map((_, j) => (
-              <div key={j} className="h-3 bg-surface-container rounded w-full" />
+              <div key={j} className="h-3 bg-muted rounded w-full" />
             ))}
           </div>
         </div>
@@ -646,8 +646,8 @@ export default function PatientData({ data, loading, error, patientId }: Props) 
       <div className="flex items-center justify-center py-20">
         <div className="text-center space-y-md">
           <span className="material-symbols-outlined text-error text-[48px]">error</span>
-          <p className="text-title-md font-semibold text-on-surface">{error}</p>
-          <p className="text-body-sm text-on-surface-variant">Mã bệnh nhân: {patientId}</p>
+          <p className="text-title-md font-semibold text-foreground">{error}</p>
+          <p className="text-body-sm text-muted-foreground">Mã bệnh nhân: {patientId}</p>
         </div>
       </div>
     )
@@ -663,15 +663,15 @@ export default function PatientData({ data, loading, error, patientId }: Props) 
   const treatmentDays = data['so_ngay_dieu_tri'] ? data['so_ngay_dieu_tri'].replace(/\.0$/, '') : ''
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-2.5">
       {/* Patient banner */}
       <div
-        className="bg-white border border-outline-variant rounded-[8px] shadow-card px-[22px] py-[18px] flex justify-between gap-6"
+        className="bg-card border border-border rounded-xl shadow-sm px-[22px] py-[18px] flex justify-between gap-6"
         style={{ borderLeft: '4px solid #2f6fed' }}
       >
         <div className="min-w-0">
           <div className="flex items-center gap-[10px]">
-            <span className="text-[24px] font-bold text-on-surface">{patientIdDisplay}</span>
+            <span className="text-[24px] font-bold text-foreground">{patientIdDisplay}</span>
             {stageBadge && (
               <span className="text-[11px] font-semibold text-[#b5544b] bg-[#fdf0ee] border border-[#f3d9d4] rounded-full px-[10px] py-[3px]">
                 {stageBadge}
@@ -679,7 +679,7 @@ export default function PatientData({ data, loading, error, patientId }: Props) 
             )}
           </div>
           {mainDiag && (
-            <div className="mt-3 text-[13px] leading-relaxed text-on-surface bg-surface-container rounded-[5px] px-[13px] py-[9px]">
+            <div className="mt-3 text-[13px] leading-relaxed text-foreground bg-muted rounded-[5px] px-[13px] py-[9px]">
               {mainDiag}
             </div>
           )}
@@ -688,13 +688,13 @@ export default function PatientData({ data, loading, error, patientId }: Props) 
           {dateIn && (
             <div>
               <span className="text-[#555]">Vào viện&nbsp;</span>
-              <b className="text-on-surface">{dateIn}</b>
+              <b className="text-foreground">{dateIn}</b>
             </div>
           )}
           {dateOut && (
             <div>
               <span className="text-[#555]">Ra viện&nbsp;</span>
-              <b className="text-on-surface">{dateOut}</b>
+              <b className="text-foreground">{dateOut}</b>
             </div>
           )}
           {treatmentDays && (

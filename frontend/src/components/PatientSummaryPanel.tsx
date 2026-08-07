@@ -197,10 +197,10 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
 
   return (
     <>
-      <div className="bg-white border border-outline-variant rounded-[8px] overflow-hidden shadow-card">
+      <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
         <button
           onClick={() => setCollapsed(c => !c)}
-          className="w-full flex items-center gap-[9px] px-[18px] py-[14px] border-b border-outline-variant cursor-pointer bg-transparent text-left"
+          className="w-full flex items-center gap-[9px] px-[18px] py-[14px] border-b border-border cursor-pointer bg-transparent text-left"
           style={{ borderBottom: collapsed ? 'none' : undefined }}
         >
           <span className="w-[26px] h-[26px] rounded-[4px] bg-primary-container text-primary flex items-center justify-center flex-none">
@@ -208,8 +208,8 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
               <path d="M12 2l1.8 5.6L19.5 9l-5.7 1.4L12 16l-1.8-5.6L4.5 9l5.7-1.4L12 2z"/>
             </svg>
           </span>
-          <h3 className="text-[14px] font-bold text-on-surface flex-1">Tóm tắt bệnh án</h3>
-          <span className="material-symbols-outlined text-[18px] text-on-surface-variant transition-transform duration-200" style={{ transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }}>
+          <h3 className="text-[14px] font-bold text-foreground flex-1">Tóm tắt bệnh án</h3>
+          <span className="material-symbols-outlined text-[18px] text-muted-foreground transition-transform duration-200" style={{ transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)' }}>
             expand_more
           </span>
         </button>
@@ -242,7 +242,7 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
                 <button
                   onClick={() => setVIndex(i => Math.max(0, i - 1))}
                   disabled={vIndex <= 0}
-                  className="w-[26px] h-[26px] inline-flex items-center justify-center border border-outline-variant rounded-[4px] bg-white disabled:text-[#c8d1de] text-[#3c5573] disabled:cursor-default cursor-pointer"
+                  className="w-[26px] h-[26px] inline-flex items-center justify-center border border-border rounded-[4px] bg-card disabled:text-[#c8d1de] text-[#3c5573] disabled:cursor-default cursor-pointer"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M15 18l-6-6 6-6"/>
@@ -254,7 +254,7 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
                 <button
                   onClick={() => setVIndex(i => Math.min(versions.length - 1, i + 1))}
                   disabled={vIndex >= versions.length - 1}
-                  className="w-[26px] h-[26px] inline-flex items-center justify-center border border-outline-variant rounded-[4px] bg-white disabled:text-[#c8d1de] text-[#3c5573] disabled:cursor-default cursor-pointer"
+                  className="w-[26px] h-[26px] inline-flex items-center justify-center border border-border rounded-[4px] bg-card disabled:text-[#c8d1de] text-[#3c5573] disabled:cursor-default cursor-pointer"
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M9 18l6-6-6-6"/>
@@ -262,7 +262,7 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
                 </button>
               </div>
               {curVersion && (
-                <span className="text-[11px] text-on-surface-variant text-center">
+                <span className="text-[11px] text-muted-foreground text-center">
                   {curVersion.src} · {curVersion.time}
                 </span>
               )}
@@ -274,16 +274,16 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
             const parsed = summary ? parseSummaryJson(summary) : null
             if (parsed) {
               return (
-                <div className="w-full border border-outline-variant rounded-[6px] bg-surface-container-low p-3 flex flex-col gap-[10px] min-h-[184px] overflow-y-auto max-h-[400px]">
+                <div className="w-full border border-border rounded-[6px] bg-muted p-3 flex flex-col gap-[10px] min-h-[184px] overflow-y-auto max-h-[400px]">
                   {SUMMARY_FIELDS.map(({ key, label }) => {
                     const val = parsed[key]
                     if (!val) return null
                     return (
                       <div key={key}>
-                        <div className="text-[10px] font-bold text-on-surface-variant uppercase tracking-wide mb-[2px]">
+                        <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide mb-[2px]">
                           {label}
                         </div>
-                        <div className="text-[12px] leading-[1.55] text-on-surface whitespace-pre-wrap">
+                        <div className="text-[12px] leading-[1.55] text-foreground whitespace-pre-wrap">
                           {val}
                         </div>
                       </div>
@@ -297,7 +297,7 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
               <textarea
                 value={summary}
                 onChange={(e) => editSummary(e.target.value)}
-                className="w-full h-[184px] p-3 border border-outline-variant rounded-[6px] text-[13px] leading-[1.55] text-on-surface resize-none outline-none font-[inherit] bg-surface-container-low focus:border-primary transition-colors"
+                className="w-full h-[184px] p-3 border border-border rounded-[6px] text-[13px] leading-[1.55] text-foreground resize-none outline-none font-[inherit] bg-muted focus:border-primary transition-colors"
               />
             )
           })()}
@@ -311,7 +311,7 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
                 onChange={(e) => setRefineInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleRefine()}
                 placeholder="Yêu cầu AI chỉnh sửa (tạo phiên bản mới)…"
-                className="flex-1 px-3 py-[10px] border border-outline-variant rounded-[5px] text-[13px] outline-none font-[inherit] text-on-surface bg-white focus:border-primary transition-colors"
+                className="flex-1 px-3 py-[10px] border border-border rounded-[5px] text-[13px] outline-none font-[inherit] text-foreground bg-card focus:border-primary transition-colors"
               />
               <button
                 onClick={handleRefine}
@@ -334,7 +334,7 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
           {hasSummary && !isWorking && (
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-on-surface-variant">Phiên bản này hữu ích?</span>
+                <span className="text-[11px] text-muted-foreground">Phiên bản này hữu ích?</span>
                 <button
                   onClick={() => handleFeedback('up')}
                   className="w-[28px] h-[28px] inline-flex items-center justify-center rounded-md border transition-colors"
@@ -372,7 +372,7 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="Ví dụ: thiếu kết quả xét nghiệm, sai mốc thời gian…"
-                    className="w-full h-[54px] text-[12px] border border-[#f0d3cd] rounded-md p-2 resize-none outline-none font-[inherit] bg-white text-on-surface"
+                    className="w-full h-[54px] text-[12px] border border-[#f0d3cd] rounded-md p-2 resize-none outline-none font-[inherit] bg-card text-foreground"
                   />
                   <button
                     onClick={() => { setFeedbackSent(true); setShowReason(false) }}
@@ -390,7 +390,7 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
             <button
               onClick={handlePreview}
               disabled={isPreviewing || !summary}
-              className="flex-1 flex items-center justify-center gap-[7px] py-[10px] border border-[#cfdbec] rounded-[5px] bg-white text-[#3c5573] text-[13px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:bg-surface-container-low transition-colors font-[inherit]"
+              className="flex-1 flex items-center justify-center gap-[7px] py-[10px] border border-[#cfdbec] rounded-[5px] bg-card text-[#3c5573] text-[13px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:bg-muted transition-colors font-[inherit]"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>
@@ -420,14 +420,14 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
           onClick={() => setPreviewHtml(null)}
         >
           <div
-            className="bg-white rounded-md shadow-2xl w-full max-w-4xl h-[96vh] flex flex-col"
+            className="bg-card rounded-md shadow-2xl w-full max-w-4xl h-[96vh] flex flex-col"
             onClick={e => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-6 py-3 border-b border-outline-variant shrink-0">
-              <span className="text-sm font-semibold text-on-surface">Xem trước tóm tắt</span>
+            <div className="flex items-center justify-between px-6 py-3 border-b border-border shrink-0">
+              <span className="text-sm font-semibold text-foreground">Xem trước tóm tắt</span>
               <button
                 onClick={() => setPreviewHtml(null)}
-                className="text-on-surface-variant hover:text-on-surface transition-colors"
+                className="text-muted-foreground hover:text-foreground transition-colors"
               >
                 <span className="material-symbols-outlined">close</span>
               </button>
@@ -437,7 +437,7 @@ export default function PatientSummaryPanel({ patientId }: { patientId?: string 
               className="flex-1 w-full border-none min-h-[200px]"
               title="Xem trước tóm tắt bệnh án"
             />
-            <div className="flex items-center gap-sm px-6 py-3 border-t border-outline-variant shrink-0">
+            <div className="flex items-center gap-sm px-6 py-3 border-t border-border shrink-0">
               <button
                 onClick={() => setPreviewHtml(null)}
                 className="ml-auto px-4 py-2 bg-primary text-white rounded-md text-xs font-bold hover:opacity-90 transition-opacity uppercase tracking-wider"

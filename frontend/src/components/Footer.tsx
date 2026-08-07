@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="w-full py-md px-xl flex justify-between items-center border-t border-outline-variant bg-white mt-auto">
+    <footer className="w-full py-md px-xl flex justify-between items-center border-t border-outline-variant bg-surface-bright mt-auto">
       <p className="text-[11px] font-medium text-on-surface-variant/60 uppercase tracking-wider">
         © 2026 Hệ thống AI Lâm sàng • Lead Consulting
       </p>
