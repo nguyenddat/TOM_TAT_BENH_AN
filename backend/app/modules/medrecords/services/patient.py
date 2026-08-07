@@ -7,9 +7,9 @@ def get_all_patients():
     with engine.connect() as conn:
         result = conn.execute(
             text("""
-                SELECT ma_bn_an, birthdayyear,
+                SELECT ma_bn_an, ho_ten, dm_gioitinhid, birthdayyear,
                        departmentid, medicalrecorddate_in, medicalrecorddate_out,
-                       chandoan_out_main, chandoan_in
+                       chandoan_out_main, chandoan_in, lydobnvaonoitru
                 FROM ai_benh_an_so
                 ORDER BY medicalrecorddate_in DESC
             """)

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FileText, Activity, CheckCircle2, UserPlus, AlertTriangle } from 'lucide-react'
+import { FileText, Activity, CheckCircle2, UserPlus, AlertTriangle, Mars, Venus, User } from 'lucide-react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { Card } from '../components/ui/card'
@@ -15,8 +15,10 @@ interface Patient {
   gender: string
   age: number
   diagnosis: string
+  reason: string
   dept: string
   visit: string
+  visitDate: string
   status: string
   key: PatientKey
   rawVisitDate: string
@@ -25,12 +27,15 @@ interface Patient {
 
 interface RawPatient {
   ma_bn_an: string
+  ho_ten: string
+  dm_gioitinhid: string
   birthdayyear: string
   departmentid: string
   medicalrecorddate_in: string
   medicalrecorddate_out: string
   chandoan_out_main: string
   chandoan_in: string
+  lydobnvaonoitru: string
 }
 
 const STATUS_STYLES: Record<PatientKey, { statusFg: string; avatarFg: string }> = {
@@ -59,16 +64,26 @@ function relativeDate(dateStr: string): string {
   return `${Math.floor(diffDays / 30)} tháng trước`
 }
 
+function formatDMY(dateStr: string): string {
+  const d = new Date(dateStr)
+  if (isNaN(d.getTime())) return ''
+  const day = String(d.getDate()).padStart(2, '0')
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  return `${day}/${month}/${d.getFullYear()}`
+}
+
 function mapRawPatient(r: RawPatient): Patient {
   const discharged = !!r.medicalrecorddate_out
   return {
     code: r.ma_bn_an,
-    name: r.ma_bn_an,
-    gender: '',
+    name: r.ho_ten || r.ma_bn_an,
+    gender: r.dm_gioitinhid,
     age: r.birthdayyear ? CURRENT_YEAR - parseInt(r.birthdayyear, 10) : 0,
     diagnosis: r.chandoan_out_main || r.chandoan_in || 'Chưa có chẩn đoán',
+    reason: r.lydobnvaonoitru || '',
     dept: r.departmentid || 'N/A',
     visit: relativeDate(r.medicalrecorddate_in),
+    visitDate: formatDMY(r.medicalrecorddate_in),
     status: discharged ? 'Đã ra viện' : 'Đang điều trị',
     key: discharged ? 'stable' : 'active',
     rawVisitDate: r.medicalrecorddate_in,
@@ -84,10 +99,16 @@ function isWithinLastDays(dateStr: string, days: number): boolean {
   return diffMs >= 0 && diffMs <= days * 86400000
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (!parts.length) return '?'
-  return ((parts[0][0] ?? '') + (parts[parts.length - 1]?.[0] ?? '')).toUpperCase()
+function GenderAvatar({ gender, color }: { gender: string; color: string }) {
+  const Icon = gender === '1' ? Mars : gender === '2' ? Venus : User
+  return (
+    <div
+      className="flex-none w-11 h-11 rounded-lg flex items-center justify-center"
+      style={{ background: `${color}22`, color }}
+    >
+      <Icon size={20} strokeWidth={2} />
+    </div>
+  )
 }
 
 export default function HomePage() {
@@ -248,17 +269,15 @@ export default function HomePage() {
                     className="p-3.5 text-left cursor-pointer flex gap-3 items-start hover:border-primary/40 hover:shadow-md transition-all duration-150"
                     onClick={() => navigate(`/patient/${p.code}`)}
                   >
-                    <div
-                      className="flex-none w-11 h-11 rounded-lg flex items-center justify-center text-[15px] font-bold"
-                      style={{ background: `${s.avatarFg}22`, color: s.avatarFg }}
-                    >
-                      {initials(p.name)}
-                    </div>
+                    <GenderAvatar gender={p.gender} color={s.avatarFg} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2.5">
-                        <span className="flex-none text-[11.5px] font-bold tracking-[0.04em] text-muted-foreground">{p.code}</span>
+                        <span className="text-[14px] font-bold text-foreground truncate">{p.name}</span>
+                        <span className="flex-none text-[11px] font-bold tracking-[0.04em] text-muted-foreground">{p.code}</span>
                       </div>
-                      <div className="text-[13px] font-medium text-foreground mt-1 mb-2.5 truncate">{p.diagnosis}</div>
+                      <div className="text-[12.5px] text-muted-foreground mt-1 mb-2.5 truncate">
+                        {p.reason || p.diagnosis}
+                      </div>
                       <div className="flex items-center justify-between gap-2.5">
                         <span
                           className="inline-flex items-center gap-[6px] px-2.5 py-[3px] rounded-full text-[11.5px] font-semibold"
@@ -267,7 +286,7 @@ export default function HomePage() {
                           <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ background: s.statusFg }} />
                           {p.status}
                         </span>
-                        <span className="text-[11.5px] text-muted-foreground">{p.visit}</span>
+                        <span className="text-[11.5px] text-muted-foreground">{p.visitDate || p.visit}</span>
                       </div>
                     </div>
                   </Card>
