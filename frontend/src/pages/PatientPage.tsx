@@ -5,6 +5,7 @@ import Footer from '../components/Footer'
 import PatientData from '../components/PatientData'
 import PatientSummaryPanel from '../components/PatientSummaryPanel'
 import ClinicalInsightsPanel from '../components/ClinicalInsightsPanel'
+import { Badge } from '../components/ui/badge'
 import '../App.css'
 
 export default function PatientPage() {
@@ -39,14 +40,21 @@ export default function PatientPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <main
-        className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-4 lg:px-6 py-3 lg:py-4 pb-6"
-        style={{ display: 'grid', gridTemplateColumns: '1fr 400px', gap: '16px', alignItems: 'start' }}
-      >
+      <main className="flex-1 w-full max-w-[1320px] mx-auto px-3 sm:px-4 lg:px-6 py-3 lg:py-4 pb-6">
+        <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
+          <div>
+            <h1 className="text-[18px] font-bold tracking-[-0.01em] text-foreground m-0">Bệnh án</h1>
+            <p className="text-[12.5px] text-muted-foreground m-0">Thông tin chi tiết hồ sơ bệnh nhân</p>
+          </div>
+          <Badge variant="secondary">{patientId ? `Mã BN: ${patientId}` : 'Chưa chọn bệnh nhân'}</Badge>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 400px', gap: '16px', alignItems: 'start' }}>
         <PatientData data={data} loading={loading} error={error} patientId={patientId} />
         <div className="flex flex-col gap-2.5" style={{ position: 'sticky', top: '84px' }}>
           <PatientSummaryPanel key={`summary-${patientId}`} patientId={patientId} />
           <ClinicalInsightsPanel key={`chat-${patientId}`} patientId={patientId} />
+        </div>
         </div>
       </main>
       <Footer />
