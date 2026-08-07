@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FileText, Activity, CheckCircle2, UserPlus, AlertTriangle, Mars, Venus, User, SlidersHorizontal, X } from 'lucide-react'
+import { FileText, Activity, CheckCircle2, UserPlus, AlertTriangle, Mars, Venus, User, SlidersHorizontal, X, Search } from 'lucide-react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { Card } from '../components/ui/card'
@@ -114,7 +114,8 @@ function GenderAvatar({ gender, color }: { gender: string; color: string }) {
 
 export default function HomePage() {
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all')
-  const [query] = useState('')
+  const [query, setQuery] = useState('')
+  const [exactDate, setExactDate] = useState('')
   const [patients, setPatients] = useState<Patient[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -142,20 +143,28 @@ export default function HomePage() {
 
   const filtered = patients.filter((p) => {
     const q = query.trim().toLowerCase()
-    const matchQ = !q || p.code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)
+    const matchQ = !q || p.code.toLowerCase().includes(q)
+    const matchExact = !exactDate || (p.rawVisitDate && p.rawVisitDate.slice(0, 10) === exactDate)
     const matchF = activeFilter === 'all' || p.key === activeFilter
     const matchG = genderFilter === 'all' || p.gender === genderFilter
     const matchFrom = !dateFrom || (p.rawVisitDate && p.rawVisitDate.slice(0, 10) >= dateFrom)
     const matchTo = !dateTo || (p.rawVisitDate && p.rawVisitDate.slice(0, 10) <= dateTo)
-    return matchQ && matchF && matchG && matchFrom && matchTo
+    return matchQ && matchExact && matchF && matchG && matchFrom && matchTo
   })
 
-  const hasAdvancedFilters = !!dateFrom || !!dateTo || genderFilter !== 'all'
+  const hasAdvancedFilters = !!dateFrom || !!dateTo || genderFilter !== 'all' || activeFilter !== 'all'
 
   function resetAdvancedFilters() {
     setDateFrom('')
     setDateTo('')
     setGenderFilter('all')
+    setActiveFilter('all')
+    setPage(1)
+  }
+
+  function resetBasicFilters() {
+    setQuery('')
+    setExactDate('')
     setPage(1)
   }
 
@@ -177,7 +186,8 @@ export default function HomePage() {
   const safePage = Math.min(page, totalPages)
   const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
-  const countLabel = `${filtered.length} hồ sơ${activeFilter !== 'all' || query || hasAdvancedFilters ? ' (đã lọc)' : ''}`
+  const hasBasicFilters = !!query || !!exactDate
+  const countLabel = `${filtered.length} hồ sơ${hasBasicFilters || hasAdvancedFilters ? ' (đã lọc)' : ''}`
 
   function goTo(p: number) {
     setPage(Math.max(1, Math.min(p, totalPages)))
@@ -233,43 +243,65 @@ export default function HomePage() {
 
         {/* PATIENT LIST */}
         <section>
-          <div className="flex items-end justify-between gap-3 mb-3 flex-wrap">
-            <div>
-              <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-foreground m-0">
-                <FileText size={14} className="text-primary" />
-                Danh sách bệnh nhân
-              </h2>
-            </div>
-            <div className="flex gap-1.5 flex-wrap items-center">
-              {FILTERS.map((f) => {
-                const on = activeFilter === f.key
-                return (
-                  <button
-                    key={f.key}
-                    onClick={() => changeFilter(f.key)}
-                    className={`flex items-center gap-[7px] px-3 py-1.5 rounded-full text-[12.5px] font-semibold border cursor-pointer transition-colors ${on ? 'bg-foreground text-background border-foreground' : 'bg-card text-muted-foreground border-border hover:bg-accent'}`}
-                  >
-                    <span className="w-[7px] h-[7px] rounded-full flex-none" style={{ background: f.dot }} />
-                    {f.label}
-                  </button>
-                )
-              })}
-              <button
-                onClick={() => setAdvancedOpen((o) => !o)}
-                className={`flex items-center gap-[7px] px-3 py-1.5 rounded-full text-[12.5px] font-semibold border cursor-pointer transition-colors ${advancedOpen || hasAdvancedFilters ? 'bg-primary-container text-primary border-primary/30' : 'bg-card text-muted-foreground border-border hover:bg-accent'}`}
-              >
-                <SlidersHorizontal size={12} />
-                Bộ lọc nâng cao
-                {hasAdvancedFilters && (
-                  <span className="w-[7px] h-[7px] rounded-full flex-none bg-primary" />
-                )}
-              </button>
-            </div>
+          <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
+            <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-foreground m-0">
+              <FileText size={14} className="text-primary" />
+              Danh sách bệnh nhân
+            </h2>
           </div>
 
+          {/* BASIC FILTER ROW */}
+          <Card className="p-3 mb-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+              <div>
+                <label className="block text-[11.5px] font-semibold text-muted-foreground mb-1">Mã bệnh án</label>
+                <div className="relative">
+                  <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={query}
+                    onChange={(e) => { setQuery(e.target.value); setPage(1) }}
+                    placeholder="Nhập mã bệnh án…"
+                    className="w-full pl-8 pr-2.5 py-1.5 border border-border rounded-md bg-card text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11.5px] font-semibold text-muted-foreground mb-1">Ngày vào viện</label>
+                <input
+                  type="date"
+                  value={exactDate}
+                  onChange={(e) => { setExactDate(e.target.value); setPage(1) }}
+                  className="w-full px-2.5 py-1.5 border border-border rounded-md bg-card text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                />
+              </div>
+              <div className="flex items-end gap-2">
+                <button
+                  onClick={() => setAdvancedOpen((o) => !o)}
+                  className={`flex-1 flex items-center justify-center gap-[7px] px-3 py-[9px] rounded-md text-[12.5px] font-semibold border cursor-pointer transition-colors ${advancedOpen || hasAdvancedFilters ? 'bg-primary-container text-primary border-primary/30' : 'bg-card text-muted-foreground border-border hover:bg-accent'}`}
+                >
+                  <SlidersHorizontal size={13} />
+                  Bộ lọc nâng cao
+                  {hasAdvancedFilters && (
+                    <span className="w-[7px] h-[7px] rounded-full flex-none bg-primary" />
+                  )}
+                </button>
+                {hasBasicFilters && (
+                  <button
+                    onClick={resetBasicFilters}
+                    title="Xóa bộ lọc cơ bản"
+                    className="w-[34px] h-[34px] flex-none rounded-md border border-border bg-card flex items-center justify-center text-muted-foreground hover:bg-accent transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </Card>
+
           {advancedOpen && (
-            <Card className="p-3 mb-3">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+            <Card className="p-3 mb-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
                 <div>
                   <label className="block text-[11.5px] font-semibold text-muted-foreground mb-1">Từ ngày vào viện</label>
                   <input
@@ -288,23 +320,35 @@ export default function HomePage() {
                     className="w-full px-2.5 py-1.5 border border-border rounded-md bg-card text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
                   />
                 </div>
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-muted-foreground mb-1">Giới tính</label>
+                  <select
+                    value={genderFilter}
+                    onChange={(e) => { setGenderFilter(e.target.value as GenderFilter); setPage(1) }}
+                    className="w-full px-2.5 py-1.5 border border-border rounded-md bg-card text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                  >
+                    <option value="all">Tất cả</option>
+                    <option value="1">Nam</option>
+                    <option value="2">Nữ</option>
+                  </select>
+                </div>
                 <div className="flex items-end gap-2">
                   <div className="flex-1">
-                    <label className="block text-[11.5px] font-semibold text-muted-foreground mb-1">Giới tính</label>
+                    <label className="block text-[11.5px] font-semibold text-muted-foreground mb-1">Trạng thái điều trị</label>
                     <select
-                      value={genderFilter}
-                      onChange={(e) => { setGenderFilter(e.target.value as GenderFilter); setPage(1) }}
+                      value={activeFilter}
+                      onChange={(e) => changeFilter(e.target.value as FilterKey)}
                       className="w-full px-2.5 py-1.5 border border-border rounded-md bg-card text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
                     >
-                      <option value="all">Tất cả</option>
-                      <option value="1">Nam</option>
-                      <option value="2">Nữ</option>
+                      {FILTERS.map((f) => (
+                        <option key={f.key} value={f.key}>{f.label}</option>
+                      ))}
                     </select>
                   </div>
                   <button
                     onClick={resetAdvancedFilters}
                     disabled={!hasAdvancedFilters}
-                    title="Xóa bộ lọc"
+                    title="Xóa bộ lọc nâng cao"
                     className="w-[30px] h-[30px] flex-none rounded-md border border-border bg-card flex items-center justify-center text-muted-foreground hover:bg-accent disabled:opacity-40 disabled:cursor-default transition-colors"
                   >
                     <X size={14} />
