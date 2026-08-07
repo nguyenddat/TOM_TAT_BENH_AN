@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { FileText, Activity, CheckCircle2, UserPlus, AlertTriangle, Mars, Venus, User } from 'lucide-react'
+import { FileText, Activity, CheckCircle2, UserPlus, AlertTriangle, Mars, Venus, User, SlidersHorizontal, X } from 'lucide-react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { Card } from '../components/ui/card'
@@ -8,6 +8,7 @@ import { Badge } from '../components/ui/badge'
 
 type PatientKey = 'active' | 'stable'
 type FilterKey = 'all' | PatientKey
+type GenderFilter = 'all' | '1' | '2'
 
 interface Patient {
   code: string
@@ -118,6 +119,10 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
+  const [genderFilter, setGenderFilter] = useState<GenderFilter>('all')
   const navigate = useNavigate()
 
   const PAGE_SIZE = 5
@@ -139,8 +144,20 @@ export default function HomePage() {
     const q = query.trim().toLowerCase()
     const matchQ = !q || p.code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)
     const matchF = activeFilter === 'all' || p.key === activeFilter
-    return matchQ && matchF
+    const matchG = genderFilter === 'all' || p.gender === genderFilter
+    const matchFrom = !dateFrom || (p.rawVisitDate && p.rawVisitDate.slice(0, 10) >= dateFrom)
+    const matchTo = !dateTo || (p.rawVisitDate && p.rawVisitDate.slice(0, 10) <= dateTo)
+    return matchQ && matchF && matchG && matchFrom && matchTo
   })
+
+  const hasAdvancedFilters = !!dateFrom || !!dateTo || genderFilter !== 'all'
+
+  function resetAdvancedFilters() {
+    setDateFrom('')
+    setDateTo('')
+    setGenderFilter('all')
+    setPage(1)
+  }
 
   const totalCount = patients.length
   const activeCount = patients.filter((p) => p.key === 'active').length
@@ -160,7 +177,7 @@ export default function HomePage() {
   const safePage = Math.min(page, totalPages)
   const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
-  const countLabel = `${filtered.length} hồ sơ${activeFilter !== 'all' || query ? ' (đã lọc)' : ''}`
+  const countLabel = `${filtered.length} hồ sơ${activeFilter !== 'all' || query || hasAdvancedFilters ? ' (đã lọc)' : ''}`
 
   function goTo(p: number) {
     setPage(Math.max(1, Math.min(p, totalPages)))
@@ -223,7 +240,7 @@ export default function HomePage() {
                 Danh sách bệnh nhân
               </h2>
             </div>
-            <div className="flex gap-1.5 flex-wrap">
+            <div className="flex gap-1.5 flex-wrap items-center">
               {FILTERS.map((f) => {
                 const on = activeFilter === f.key
                 return (
@@ -237,8 +254,65 @@ export default function HomePage() {
                   </button>
                 )
               })}
+              <button
+                onClick={() => setAdvancedOpen((o) => !o)}
+                className={`flex items-center gap-[7px] px-3 py-1.5 rounded-full text-[12.5px] font-semibold border cursor-pointer transition-colors ${advancedOpen || hasAdvancedFilters ? 'bg-primary-container text-primary border-primary/30' : 'bg-card text-muted-foreground border-border hover:bg-accent'}`}
+              >
+                <SlidersHorizontal size={12} />
+                Bộ lọc nâng cao
+                {hasAdvancedFilters && (
+                  <span className="w-[7px] h-[7px] rounded-full flex-none bg-primary" />
+                )}
+              </button>
             </div>
           </div>
+
+          {advancedOpen && (
+            <Card className="p-3 mb-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-muted-foreground mb-1">Từ ngày vào viện</label>
+                  <input
+                    type="date"
+                    value={dateFrom}
+                    onChange={(e) => { setDateFrom(e.target.value); setPage(1) }}
+                    className="w-full px-2.5 py-1.5 border border-border rounded-md bg-card text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11.5px] font-semibold text-muted-foreground mb-1">Đến ngày vào viện</label>
+                  <input
+                    type="date"
+                    value={dateTo}
+                    onChange={(e) => { setDateTo(e.target.value); setPage(1) }}
+                    className="w-full px-2.5 py-1.5 border border-border rounded-md bg-card text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                  />
+                </div>
+                <div className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <label className="block text-[11.5px] font-semibold text-muted-foreground mb-1">Giới tính</label>
+                    <select
+                      value={genderFilter}
+                      onChange={(e) => { setGenderFilter(e.target.value as GenderFilter); setPage(1) }}
+                      className="w-full px-2.5 py-1.5 border border-border rounded-md bg-card text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                    >
+                      <option value="all">Tất cả</option>
+                      <option value="1">Nam</option>
+                      <option value="2">Nữ</option>
+                    </select>
+                  </div>
+                  <button
+                    onClick={resetAdvancedFilters}
+                    disabled={!hasAdvancedFilters}
+                    title="Xóa bộ lọc"
+                    className="w-[30px] h-[30px] flex-none rounded-md border border-border bg-card flex items-center justify-center text-muted-foreground hover:bg-accent disabled:opacity-40 disabled:cursor-default transition-colors"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
+            </Card>
+          )}
 
           {error && (
             <div className="mb-3 px-4 py-3 bg-destructive/10 border border-destructive/30 rounded-md text-destructive text-[13px]">
