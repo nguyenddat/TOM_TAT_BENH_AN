@@ -127,12 +127,12 @@ export default function HomePage() {
   const newCount = patients.filter((p) => isWithinLastDays(p.rawVisitDate, 7)).length
   const missingDiagnosisCount = patients.filter((p) => p.missingOutDiagnosis).length
 
-  const kpis: { label: string; value: number; color: string; icon: typeof FileText; warn?: boolean }[] = [
-    { label: 'Tổng hồ sơ', value: totalCount, color: '#3B63E0', icon: FileText },
-    { label: 'Đang điều trị', value: activeCount, color: '#3B63E0', icon: Activity },
-    { label: 'Đã ra viện', value: stableCount, color: '#2E8B57', icon: CheckCircle2 },
-    { label: 'Hồ sơ mới (7 ngày)', value: newCount, color: '#6D5FE0', icon: UserPlus },
-    { label: 'Thiếu chẩn đoán ra viện', value: missingDiagnosisCount, color: '#C4531D', icon: AlertTriangle, warn: true },
+  const kpis: { label: string; sub: string; value: number; color: string; icon: typeof FileText; warn?: boolean }[] = [
+    { label: 'Tổng hồ sơ', sub: 'Toàn bộ bệnh án', value: totalCount, color: '#3B63E0', icon: FileText },
+    { label: 'Đang điều trị', sub: 'Chưa ra viện', value: activeCount, color: '#3B63E0', icon: Activity },
+    { label: 'Đã ra viện', sub: 'Hoàn tất điều trị', value: stableCount, color: '#2E8B57', icon: CheckCircle2 },
+    { label: 'Hồ sơ mới', sub: 'Trong 7 ngày', value: newCount, color: '#6D5FE0', icon: UserPlus },
+    { label: 'Thiếu chẩn đoán ra viện', sub: 'Cần bổ sung', value: missingDiagnosisCount, color: '#C4531D', icon: AlertTriangle, warn: true },
   ]
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
@@ -155,31 +155,39 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
-      <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:py-12 pb-16">
+      <main className="flex-1 w-full max-w-[1240px] mx-auto px-3 sm:px-4 lg:px-6 py-3 lg:py-4 pb-6">
+        <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
+          <div>
+            <h1 className="text-[18px] font-bold tracking-[-0.01em] text-foreground m-0">Tìm kiếm bệnh án</h1>
+            <p className="text-[12.5px] text-muted-foreground m-0">Tra cứu và theo dõi hồ sơ bệnh nhân</p>
+          </div>
+          <Badge variant="secondary">{loading ? 'Đang tải' : countLabel}</Badge>
+        </div>
 
         {/* KPI ROW */}
-        <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-10">
+        <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-3">
           {kpis.map((k) => {
             const Icon = k.icon
             return (
-              <Card key={k.label} className="p-5 shadow-[0_1px_2px_rgba(20,40,80,.04),0_6px_20px_rgba(20,40,80,.05)]">
-                <div className="flex items-start justify-between gap-2 mb-3">
-                  <span className="text-[13.5px] font-medium text-on-surface-variant">{k.label}</span>
+              <Card key={k.label} className="p-3">
+                <div className="flex items-start justify-between gap-2 mb-1.5">
+                  <span className="text-[12.5px] font-medium text-muted-foreground">{k.label}</span>
                   <span
-                    className="flex-none w-9 h-9 rounded-[8px] flex items-center justify-center"
+                    className="flex-none w-7 h-7 rounded-lg flex items-center justify-center"
                     style={{ background: `${k.color}22`, color: k.color }}
                   >
-                    <Icon size={18} strokeWidth={2} />
+                    <Icon size={14} strokeWidth={2} />
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="text-[28px] font-extrabold tracking-[-0.02em]" style={{ color: k.color }}>
+                  <div className="text-[21px] font-extrabold tracking-[-0.02em]" style={{ color: k.color }}>
                     {loading ? '—' : k.value}
                   </div>
                   {k.warn && !loading && k.value > 0 && (
                     <Badge variant="destructive">Cần chú ý</Badge>
                   )}
                 </div>
+                <div className="text-[11.5px] text-muted-foreground mt-0.5">{k.sub}</div>
               </Card>
             )
           })}
@@ -187,19 +195,21 @@ export default function HomePage() {
 
         {/* PATIENT LIST */}
         <section>
-          <div className="flex items-end justify-between gap-6 mb-[22px] flex-wrap">
+          <div className="flex items-end justify-between gap-3 mb-3 flex-wrap">
             <div>
-              <h2 className="text-[24px] font-bold tracking-[-0.01em] text-foreground m-0 mb-1.5">Danh sách bệnh nhân</h2>
-              <p className="text-[14.5px] text-on-surface-variant m-0">{loading ? 'Đang tải...' : countLabel}</p>
+              <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-foreground m-0">
+                <FileText size={14} className="text-primary" />
+                Danh sách bệnh nhân
+              </h2>
             </div>
-            <div className="flex gap-2 flex-wrap">
+            <div className="flex gap-1.5 flex-wrap">
               {FILTERS.map((f) => {
                 const on = activeFilter === f.key
                 return (
                   <button
                     key={f.key}
                     onClick={() => changeFilter(f.key)}
-                    className={`flex items-center gap-[7px] px-4 py-[9px] rounded-full text-[13.5px] font-semibold border cursor-pointer transition-colors font-sans ${on ? 'bg-foreground text-background border-foreground' : 'bg-surface-bright text-on-surface-variant border-outline-variant'}`}
+                    className={`flex items-center gap-[7px] px-3 py-1.5 rounded-full text-[12.5px] font-semibold border cursor-pointer transition-colors ${on ? 'bg-foreground text-background border-foreground' : 'bg-card text-muted-foreground border-border hover:bg-accent'}`}
                   >
                     <span className="w-[7px] h-[7px] rounded-full flex-none" style={{ background: f.dot }} />
                     {f.label}
@@ -210,65 +220,61 @@ export default function HomePage() {
           </div>
 
           {error && (
-            <div className="mb-6 px-5 py-4 bg-destructive/10 border border-destructive/30 rounded-[7px] text-destructive text-[14px]">
+            <div className="mb-3 px-4 py-3 bg-destructive/10 border border-destructive/30 rounded-md text-destructive text-[13px]">
               Không thể tải danh sách bệnh nhân: {error}
             </div>
           )}
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="border border-outline-variant bg-surface-bright rounded-[6px] p-5 animate-pulse flex gap-4">
-                  <div className="w-[52px] h-[52px] rounded-[8px] bg-surface-container flex-none" />
-                  <div className="flex-1 space-y-2.5">
-                    <div className="h-4 bg-surface-container rounded w-3/4" />
-                    <div className="h-3 bg-surface-container rounded w-1/2" />
-                    <div className="h-3 bg-surface-container rounded w-2/3" />
+                <Card key={i} className="p-3.5 animate-pulse flex gap-3">
+                  <div className="w-11 h-11 rounded-lg bg-muted flex-none" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 bg-muted rounded w-3/4" />
+                    <div className="h-3 bg-muted rounded w-1/2" />
+                    <div className="h-3 bg-muted rounded w-2/3" />
                   </div>
-                </div>
+                </Card>
               ))}
             </div>
           ) : (
-            <div id="patient-list" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="patient-list" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {paginated.map((p) => {
                 const s = STATUS_STYLES[p.key]
                 return (
-                  <button
+                  <Card
                     key={p.code}
+                    className="p-3.5 text-left cursor-pointer flex gap-3 items-start hover:border-primary/40 hover:shadow-md transition-all duration-150"
                     onClick={() => navigate(`/patient/${p.code}`)}
-                    className="text-left border border-outline-variant bg-surface-bright rounded-[6px] p-5 cursor-pointer font-sans flex gap-4 items-start hover:border-[#C3D0F5] hover:shadow-[0_10px_26px_rgba(27,36,64,.08)] hover:-translate-y-0.5 transition-all duration-150"
                   >
                     <div
-                      className="flex-none w-[52px] h-[52px] rounded-[8px] flex items-center justify-center text-[17px] font-bold"
+                      className="flex-none w-11 h-11 rounded-lg flex items-center justify-center text-[15px] font-bold"
                       style={{ background: `${s.avatarFg}22`, color: s.avatarFg }}
                     >
                       {initials(p.name)}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2.5">
-                        {/* <span className="text-[16.5px] font-bold tracking-[-0.01em] text-foreground truncate">{p.name}</span> */}
-                        <span className="flex-none text-[12px] font-bold tracking-[0.04em] text-on-surface-variant">{p.code}</span>
+                        <span className="flex-none text-[11.5px] font-bold tracking-[0.04em] text-muted-foreground">{p.code}</span>
                       </div>
-                      {/* <div className="text-[13.5px] text-on-surface-variant mt-0.5 mb-3">
-                        {[p.age > 0 ? `${p.age} tuổi` : null, p.dept].filter(Boolean).join(' · ')}
-                      </div> */}
-                      <div className="text-[14.5px] font-medium text-foreground mb-3.5 truncate">{p.diagnosis}</div>
+                      <div className="text-[13px] font-medium text-foreground mt-1 mb-2.5 truncate">{p.diagnosis}</div>
                       <div className="flex items-center justify-between gap-2.5">
                         <span
-                          className="inline-flex items-center gap-[7px] px-[11px] py-[5px] rounded-full text-[12.5px] font-semibold"
+                          className="inline-flex items-center gap-[6px] px-2.5 py-[3px] rounded-full text-[11.5px] font-semibold"
                           style={{ background: `${s.statusFg}22`, color: s.statusFg }}
                         >
                           <span className="w-1.5 h-1.5 rounded-full flex-none" style={{ background: s.statusFg }} />
                           {p.status}
                         </span>
-                        <span className="text-[12.5px] text-on-surface-variant">{p.visit}</span>
+                        <span className="text-[11.5px] text-muted-foreground">{p.visit}</span>
                       </div>
                     </div>
-                  </button>
+                  </Card>
                 )
               })}
               {paginated.length === 0 && (
-                <div className="sm:col-span-2 text-center py-16 text-on-surface-variant text-[15px]">
+                <div className="sm:col-span-2 text-center py-14 text-muted-foreground text-[13.5px]">
                   Không tìm thấy bệnh nhân phù hợp
                 </div>
               )}
@@ -276,15 +282,15 @@ export default function HomePage() {
           )}
 
           {!loading && totalPages > 1 && (
-            <div className="flex items-center justify-between mt-8">
-              <span className="text-[13.5px] text-on-surface-variant">
+            <div className="flex items-center justify-between mt-3">
+              <span className="text-[12.5px] text-muted-foreground">
                 Trang {safePage} / {totalPages} · {filtered.length} hồ sơ
               </span>
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => goTo(safePage - 1)}
                   disabled={safePage === 1}
-                  className="w-9 h-9 flex items-center justify-center rounded-[6px] border border-outline-variant bg-surface-bright text-on-surface-variant text-[13px] font-semibold cursor-pointer hover:border-primary/40 disabled:opacity-40 disabled:cursor-default transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground text-[13px] font-semibold cursor-pointer hover:border-primary/40 disabled:opacity-40 disabled:cursor-default transition-colors"
                 >
                   ‹
                 </button>
@@ -297,12 +303,12 @@ export default function HomePage() {
                   }, [])
                   .map((p, idx) =>
                     p === '…' ? (
-                      <span key={`ellipsis-${idx}`} className="w-9 h-9 flex items-center justify-center text-on-surface-variant/60 text-[13px]">…</span>
+                      <span key={`ellipsis-${idx}`} className="w-8 h-8 flex items-center justify-center text-muted-foreground/60 text-[13px]">…</span>
                     ) : (
                       <button
                         key={p}
                         onClick={() => goTo(p)}
-                        className={`w-9 h-9 flex items-center justify-center rounded-[6px] border text-[13px] font-semibold cursor-pointer transition-colors ${p === safePage ? 'bg-foreground text-background border-foreground' : 'bg-surface-bright text-on-surface-variant border-outline-variant'}`}
+                        className={`w-8 h-8 flex items-center justify-center rounded-md border text-[13px] font-semibold cursor-pointer transition-colors ${p === safePage ? 'bg-foreground text-background border-foreground' : 'bg-card text-muted-foreground border-border hover:border-primary/40'}`}
                       >
                         {p}
                       </button>
@@ -311,7 +317,7 @@ export default function HomePage() {
                 <button
                   onClick={() => goTo(safePage + 1)}
                   disabled={safePage === totalPages}
-                  className="w-9 h-9 flex items-center justify-center rounded-[6px] border border-outline-variant bg-surface-bright text-on-surface-variant text-[13px] font-semibold cursor-pointer hover:border-[#C3D0F5] disabled:opacity-40 disabled:cursor-default transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-md border border-border bg-card text-muted-foreground text-[13px] font-semibold cursor-pointer hover:border-primary/40 disabled:opacity-40 disabled:cursor-default transition-colors"
                 >
                   ›
                 </button>
