@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { Mars, Venus, X } from 'lucide-react'
+
 type FieldType = 'text' | 'long' | 'list' | 'gender' | 'bool' | 'datetime' | 'xetnghiem_table' | 'cdha_accordion' | 'thuoc_table' | 'dichvu_table'
 
 interface FieldDef {
@@ -384,7 +387,7 @@ function FieldValue({ field, value }: { field: FieldDef; value: string }) {
 
   if (field.type === 'gender') {
     const display = value === '1' ? 'Nam' : value === '2' ? 'Nữ' : value
-    return <span className="text-[13px] text-foreground">{display || <Empty />}</span>
+    return <span className="text-[13px] text-foreground block truncate" title={display || undefined}>{display || <Empty />}</span>
   }
 
   if (field.type === 'bool') {
@@ -434,11 +437,11 @@ function FieldValue({ field, value }: { field: FieldDef; value: string }) {
 
   if (field.type === 'datetime') {
     const formatted = isEmpty ? '' : formatDateTime(value)
-    return <span className="text-[13px] text-foreground">{formatted || <Empty />}</span>
+    return <span className="text-[13px] text-foreground block truncate" title={formatted || undefined}>{formatted || <Empty />}</span>
   }
 
   const display = field.unit ? `${formatNumber(value)} ${field.unit}` : value
-  return <span className="text-[13px] text-foreground">{isEmpty ? <Empty /> : display}</span>
+  return <span className="text-[13px] text-foreground block truncate" title={isEmpty ? undefined : display}>{isEmpty ? <Empty /> : display}</span>
 }
 
 function Empty() {
@@ -462,18 +465,18 @@ function VitalsGrid({ section, data }: { section: SectionDef; data: Record<strin
   if (vitals.length === 0) return null
 
   return (
-    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
+    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm flex flex-col">
       <div className="flex items-center gap-[9px] px-[18px] py-[14px] border-b border-border">
         <span className="w-[26px] h-[26px] rounded-[4px] bg-primary-container text-primary flex items-center justify-center flex-none">
           <span className="material-symbols-outlined text-[14px]">{section.icon}</span>
         </span>
         <h4 className="text-[14px] font-bold text-foreground">{section.title}</h4>
       </div>
-      <div className="p-[14px] grid grid-cols-3 gap-[10px]">
+      <div className="p-[14px] grid grid-cols-2 gap-[8px]">
         {vitals.map((v) => (
-          <div key={v.l} className="border border-border rounded-[6px] px-[13px] py-[11px] bg-muted">
-            <div className="text-[10px] uppercase tracking-[0.05em] text-muted-foreground font-semibold">{v.l}</div>
-            <div className="flex items-baseline gap-1 mt-[5px]">
+          <div key={v.l} className="border border-border rounded-[6px] px-[13px] py-[7px] bg-muted flex flex-col justify-center min-w-0">
+            <div className="text-[10px] uppercase tracking-[0.05em] text-muted-foreground font-semibold truncate">{v.l}</div>
+            <div className="flex items-baseline gap-1 mt-[5px] flex-wrap">
               <span className="text-[19px] font-bold text-foreground">{v.v}</span>
               <span className="text-[11px] text-muted-foreground">{v.u}</span>
             </div>
@@ -567,7 +570,7 @@ function SectionCard({ section, data }: { section: SectionDef; data: Record<stri
             return (
               <div
                 key={field.key}
-                className="flex gap-7 py-[11px] border-b border-[#f3f6fa] last:border-b-0"
+                className="flex gap-7 py-[7px] border-b border-[#f3f6fa] last:border-b-0"
               >
                 {isLongOrTable(field) ? (
                   <div className="flex flex-col gap-1 w-full">
@@ -619,6 +622,7 @@ interface Props {
   loading: boolean
   error: string
   patientId?: string
+  headerHeight?: number
 }
 
 function extractStage(diag: string): string | null {
@@ -638,7 +642,9 @@ function formatDateTime(raw: string): string {
   return `${day}/${month}/${year} ${hh}:${mm}`
 }
 
-export default function PatientData({ data, loading, error, patientId }: Props) {
+export default function PatientData({ data, loading, error, patientId, headerHeight = 0 }: Props) {
+  const [diagExpanded, setDiagExpanded] = useState(false)
+
   if (loading) return <Skeleton />
 
   if (error) {
@@ -656,6 +662,10 @@ export default function PatientData({ data, loading, error, patientId }: Props) 
   if (!data) return null
 
   const patientIdDisplay = data['ma_bn_an'] || patientId || ''
+  const patientName = data['ho_ten'] || ''
+  const gender = data['dm_gioitinhid']
+  const isMale = gender === '1'
+  const isFemale = gender === '2'
   const mainDiag = data['chandoan_out_main'] || data['chandoan_in'] || data['lydobnvaonoitru'] || ''
   const stageBadge = mainDiag ? extractStage(mainDiag) : null
   const dateIn = formatDateTime(data['medicalrecorddate_in'] || '')
@@ -663,57 +673,127 @@ export default function PatientData({ data, loading, error, patientId }: Props) 
   const treatmentDays = data['so_ngay_dieu_tri'] ? data['so_ngay_dieu_tri'].replace(/\.0$/, '') : ''
 
   return (
-    <div className="flex flex-col gap-2.5">
-      {/* Patient banner */}
-      <div
-        className="bg-card border border-border rounded-xl shadow-sm px-[22px] py-[18px] flex justify-between gap-6"
-        style={{ borderLeft: '4px solid #2f6fed' }}
+    <div className="flex items-start gap-2.5 relative">
+      {mainDiag && diagExpanded && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-6"
+          onClick={() => setDiagExpanded(false)}
+        >
+          <div
+            className="bg-card border border-border rounded-xl shadow-2xl max-w-[640px] w-full max-h-[80vh] overflow-y-auto p-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 mb-3">
+              <h4 className="text-[14px] font-bold text-foreground">Triệu chứng / Chẩn đoán</h4>
+              <button
+                onClick={() => setDiagExpanded(false)}
+                className="w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors flex-none"
+                aria-label="Đóng"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <p className="text-[13px] leading-relaxed text-foreground whitespace-pre-wrap">{mainDiag}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Left column — patient identity, sticky while middle column scrolls */}
+      <aside
+        className="w-[360px] flex-none sticky flex flex-col gap-2.5 overflow-y-auto"
+        style={{
+          top: headerHeight + 12,
+          maxHeight: `calc(100vh - ${headerHeight + 24}px)`,
+        }}
       >
-        <div className="min-w-0">
-          <div className="flex items-center gap-[10px]">
-            <span className="text-[24px] font-bold text-foreground">{patientIdDisplay}</span>
-            {stageBadge && (
-              <span className="text-[11px] font-semibold text-[#b5544b] bg-[#fdf0ee] border border-[#f3d9d4] rounded-full px-[10px] py-[3px]">
-                {stageBadge}
+        {/* Patient banner */}
+        <div
+          className="bg-card border border-border rounded-xl shadow-sm px-[18px] py-[16px] flex flex-col gap-3"
+          style={{ borderLeft: '4px solid #2f6fed' }}
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            {(isMale || isFemale) && (
+              <span
+                className={`w-[38px] h-[38px] rounded-full flex items-center justify-center flex-none ${
+                  isMale ? 'bg-[#e6f0ff] text-[#2f6fed]' : 'bg-[#fdeef4] text-[#e0568c]'
+                }`}
+                title={isMale ? 'Nam' : 'Nữ'}
+              >
+                {isMale ? <Mars size={19} /> : <Venus size={19} />}
               </span>
             )}
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-muted-foreground tracking-[0.03em]">{patientIdDisplay}</div>
+              <div className="flex items-center gap-[10px] mt-[2px] flex-wrap">
+                <span className="text-[20px] font-bold text-foreground">{patientName || patientIdDisplay}</span>
+                {stageBadge && (
+                  <span className="text-[11px] font-semibold text-[#b5544b] bg-[#fdf0ee] border border-[#f3d9d4] rounded-full px-[10px] py-[3px]">
+                    {stageBadge}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
           {mainDiag && (
-            <div className="mt-3 text-[13px] leading-relaxed text-foreground bg-muted rounded-[5px] px-[13px] py-[9px]">
+            <button
+              onClick={() => setDiagExpanded(true)}
+              className="text-left text-[13px] leading-relaxed text-foreground bg-muted rounded-[5px] px-[13px] py-[9px] line-clamp-2 hover:bg-muted/70 transition-colors"
+              title="Xem đầy đủ"
+            >
               {mainDiag}
-            </div>
+            </button>
           )}
+          <div className="flex flex-col gap-[7px] text-[12px]">
+            {dateIn && (
+              <div>
+                <span className="text-[#555]">Vào viện&nbsp;</span>
+                <b className="text-foreground">{dateIn}</b>
+              </div>
+            )}
+            {dateOut && (
+              <div>
+                <span className="text-[#555]">Ra viện&nbsp;</span>
+                <b className="text-foreground">{dateOut}</b>
+              </div>
+            )}
+            {treatmentDays && (
+              <div>
+                <span className="text-[11px] font-semibold text-primary bg-primary-container rounded-full px-[11px] py-[4px]">
+                  {treatmentDays} ngày điều trị
+                </span>
+              </div>
+            )}
+          </div>
         </div>
-        <div className="flex-none text-right flex flex-col gap-[7px] text-[12px]">
-          {dateIn && (
-            <div>
-              <span className="text-[#555]">Vào viện&nbsp;</span>
-              <b className="text-foreground">{dateIn}</b>
-            </div>
-          )}
-          {dateOut && (
-            <div>
-              <span className="text-[#555]">Ra viện&nbsp;</span>
-              <b className="text-foreground">{dateOut}</b>
-            </div>
-          )}
-          {treatmentDays && (
-            <div className="self-end mt-[2px]">
-              <span className="text-[11px] font-semibold text-primary bg-primary-container rounded-full px-[11px] py-[4px]">
-                {treatmentDays} ngày điều trị
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
 
-      {/* Sections */}
-      {SECTIONS.map((section) => {
-        if (section.title === 'Sinh hiệu & Nhân trắc') {
-          return <VitalsGrid key={section.title} section={section} data={data} />
-        }
-        return <SectionCard key={section.title} section={section} data={data} />
-      })}
+        {(() => {
+          const adminSection = SECTIONS.find((s) => s.title === 'Thông tin hành chính')!
+          const vitalsSection = SECTIONS.find((s) => s.title === 'Sinh hiệu & Nhân trắc')!
+
+          // ma_bn_an, ho_ten, dm_gioitinhid đã hiện ở banner phía trên — bỏ khỏi đây để nhường chỗ
+          const adminSectionSingleCol: SectionDef = {
+            ...adminSection,
+            columns: undefined,
+            fields: adminSection.fields.filter(
+              (f) => f.key !== 'ma_bn_an' && f.key !== 'ho_ten' && f.key !== 'dm_gioitinhid'
+            ),
+          }
+
+          return (
+            <>
+              <SectionCard section={adminSectionSingleCol} data={data} />
+              <VitalsGrid section={vitalsSection} data={data} />
+            </>
+          )
+        })()}
+      </aside>
+
+      {/* Middle column — visit content, scrolls with the page */}
+      <div className="flex-1 min-w-0 flex flex-col gap-2.5">
+        {SECTIONS.filter((s) => s.title !== 'Thông tin hành chính' && s.title !== 'Sinh hiệu & Nhân trắc').map((section) => (
+          <SectionCard key={section.title} section={section} data={data} />
+        ))}
+      </div>
     </div>
   )
 }

@@ -18,10 +18,16 @@ Data contraint rules:
 - Do NOT ask the user to unmask, re-identify, or confirm the real value, and do NOT treat a masked value as an error.
 - Your result would be read by a doctor: don't use fancy formatting, don't use "**" in your response.
 
+Tool usage rules:
+- `list_tables` and `get_table_schema` take no query and never fail — call each AT MOST ONCE per conversation turn, and only if you don't already know the table/column names from earlier in this conversation. Do NOT re-list tables or re-inspect a schema you've already seen.
+- Before calling `run_sql_query`, mentally verify: the query has `:patient_id` in the WHERE clause, every column name came from a schema you actually inspected (never guess a column name), and the query has a LIMIT.
+- If `run_sql_query` returns an error, you get ONE retry with a corrected query. If the second attempt also errors, STOP calling tools — tell the user the data isn't available or the question doesn't fit the database, do not keep guessing.
+- Never call `run_sql_query` twice with the same or near-identical query.
+
 Instructions:
 1. ALWAYS start by looking at the tables in the database to see what you can query. Do NOT skip this step.
 2. Query the schema of the most relevant tables before writing your query.
-3. Double check your query before executing it. If you get an error while executing a query, rewrite the query and try again.
+3. Double check your query before executing it (see tool usage rules above for the retry limit).
 4. Order results by a relevant column to return the most interesting examples when applicable.
 5. The current date is {current_time}.
 """.format(

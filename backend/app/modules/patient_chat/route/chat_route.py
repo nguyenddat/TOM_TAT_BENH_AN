@@ -36,6 +36,7 @@ async def chat(body: ChatRequest) -> StreamingResponse:
     @opik.track(name="chat_generate")
     async def generate(message_key: str, chat_request: ChatRequest):
         tool_calls = 0
+        pending = ""  # unresolved tail: may hold a not-yet-closed "[placeholder"
         try:
             async for event in chat_streaming(
                 patient_id=chat_request.patient_id,
@@ -51,12 +52,27 @@ async def chat(body: ChatRequest) -> StreamingResponse:
                         )
                     else:
                         token = raw
-                        
+
                     if token:
-                        exposed = pii_masker.unmask(message_key, token)
-                        yield _sse({"type": "token", "content": exposed})
+                        # Placeholders like [ho_ten_2] can split across
+                        # tokens, so hold back text from the last unmatched
+                        # "[" until it closes, then unmask the flushed part.
+                        pending += token
+                        last_open = pending.rfind("[")
+                        if last_open == -1 or "]" in pending[last_open:]:
+                            ready, pending = pending, ""
+                        else:
+                            ready, pending = pending[:last_open], pending[last_open:]
+
+                        if ready:
+                            exposed = pii_masker.unmask(message_key, ready)
+                            yield _sse({"type": "token", "content": exposed})
                 elif event["event"] == "on_tool_start":
                     tool_calls += 1
+
+            if pending:
+                exposed = pii_masker.unmask(message_key, pending)
+                yield _sse({"type": "token", "content": exposed})
 
             yield _sse({"type": "done", "tool_calls": tool_calls})
 

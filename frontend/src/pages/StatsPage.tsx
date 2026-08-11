@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
-import { MessageSquare, Stethoscope, ThumbsUp, RefreshCw, TrendingUp, PieChart as PieChartIcon, LayoutGrid } from 'lucide-react'
+import { LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts'
+import { MessageSquare, Stethoscope, ThumbsUp, RefreshCw, TrendingUp, PieChart as PieChartIcon, LayoutGrid, Clock, AlertTriangle } from 'lucide-react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { Card } from '../components/ui/card'
@@ -65,6 +65,36 @@ function weekStart(d: Date): Date {
   return s
 }
 
+function addDays(d: Date, days: number): Date {
+  const nd = new Date(d)
+  nd.setDate(nd.getDate() + days)
+  return nd
+}
+
+// Convert Date -> HTML <input type="week"> value (ISO week, Thursday rule).
+function toISOWeekValue(d: Date): string {
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+  const dayNum = (date.getUTCDay() + 6) % 7
+  date.setUTCDate(date.getUTCDate() - dayNum + 3)
+  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4))
+  const firstThursdayDay = (firstThursday.getUTCDay() + 6) % 7
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstThursdayDay + 3)
+  const weekNum = 1 + Math.round((date.getTime() - firstThursday.getTime()) / (7 * 24 * 3600 * 1000))
+  return `${date.getUTCFullYear()}-W${String(weekNum).padStart(2, '0')}`
+}
+
+// Convert <input type="week"> value -> Monday of that ISO week.
+function fromISOWeekValue(value: string): Date | null {
+  const m = /^(\d{4})-W(\d{2})$/.exec(value)
+  if (!m) return null
+  const year = Number(m[1])
+  const week = Number(m[2])
+  const jan4 = new Date(Date.UTC(year, 0, 4))
+  const jan4Day = (jan4.getUTCDay() + 6) % 7
+  const week1Monday = addDays(jan4, -jan4Day)
+  return addDays(week1Monday, (week - 1) * 7)
+}
+
 const WEEKDAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
 
 function distinctWeekKeys(start: Date, end: Date) {
@@ -115,6 +145,54 @@ function genFeedbackDistribution(nonce: number) {
   return raw.map((x) => ({ ...x, value: Math.round((x.raw / total) * 100) }))
 }
 
+// Mock tỷ lệ câu trả lời đã được bác sĩ đánh giá (rated) so với chưa đánh giá.
+const RATED_LABELS = [
+  { key: 'rated', label: 'Đã đánh giá', color: '#3B63E0', base: 68 },
+  { key: 'unrated', label: 'Chưa đánh giá', color: '#C7CCDA', base: 32 },
+] as const
+
+function genRatedDistribution(nonce: number) {
+  const r = seededRandom(`rated-${nonce}`)
+  const rated = Math.min(95, Math.max(35, Math.round(RATED_LABELS[0].base + (r - 0.5) * 30)))
+  return RATED_LABELS.map((x) => ({ ...x, value: x.key === 'rated' ? rated : 100 - rated }))
+}
+
+// Mock phân bố độ trễ (latency) trả lời — buckets giây, đỉnh quanh 3-4s.
+const LATENCY_BUCKETS = [
+  { key: 'b0', label: '0-0.5s', mid: 0.25, base: 2 },
+  { key: 'b1', label: '0.5-1s', mid: 0.75, base: 4 },
+  { key: 'b2', label: '1-1.5s', mid: 1.25, base: 6 },
+  { key: 'b3', label: '1.5-2s', mid: 1.75, base: 8 },
+  { key: 'b4', label: '2-2.5s', mid: 2.25, base: 11 },
+  { key: 'b5', label: '2.5-3s', mid: 2.75, base: 13 },
+  { key: 'b6', label: '3-3.5s', mid: 3.25, base: 15 },
+  { key: 'b7', label: '3.5-4s', mid: 3.75, base: 15 },
+  { key: 'b8', label: '4-4.5s', mid: 4.25, base: 12 },
+  { key: 'b9', label: '4.5-5s', mid: 4.75, base: 10 },
+  { key: 'b10', label: '5-5.5s', mid: 5.25, base: 7 },
+  { key: 'b11', label: '5.5-6s', mid: 5.75, base: 5 },
+  { key: 'b12', label: '6-6.5s', mid: 6.25, base: 3 },
+  { key: 'b13', label: '6.5-7s', mid: 6.75, base: 3 },
+  { key: 'b14', label: '7-7.5s', mid: 7.25, base: 2 },
+  { key: 'b15', label: '7.5-8s', mid: 7.75, base: 1 },
+] as const
+
+function genLatencyHistogramForWeek(weekStartDate: Date, nonce: number) {
+  const weekKey = toISODate(weekStartDate)
+  const buckets = LATENCY_BUCKETS.map((b) => {
+    const r = seededRandom(`latency-${weekKey}-${b.key}-${nonce}`)
+    const count = Math.max(1, Math.round(b.base + (r - 0.5) * b.base * 0.6))
+    return { key: b.key, label: b.label, mid: b.mid, count }
+  })
+  const totalCount = buckets.reduce((sum, b) => sum + b.count, 0)
+  const avgLatency = buckets.reduce((sum, b) => sum + b.mid * b.count, 0) / totalCount
+  const avgBucket = buckets.reduce((closest, b) =>
+    Math.abs(b.mid - avgLatency) < Math.abs(closest.mid - avgLatency) ? b : closest
+  )
+  const weekLabel = `${formatVN(weekStartDate)} - ${formatVN(addDays(weekStartDate, 6))}`
+  return { buckets, avgLatency, avgBucketLabel: avgBucket.label, avgBucketCount: avgBucket.count, weekLabel }
+}
+
 export default function StatsPage() {
   const [range, setRange] = useState<RangeKey>('30')
   const [nonce, setNonce] = useState(0)
@@ -129,10 +207,30 @@ export default function StatsPage() {
   const rangeSeries = useMemo(() => genDailySeries(fromDate, today, nonce), [fromDate, today, nonce])
   const clusterSubplots = useMemo(() => genClusterSubplotSeries(fromDate, today, nonce), [fromDate, today, nonce])
   const feedbackDistribution = useMemo(() => genFeedbackDistribution(nonce), [nonce])
+  const ratedDistribution = useMemo(() => genRatedDistribution(nonce), [nonce])
+
+  const curWeekStart = useMemo(() => weekStart(today), [today])
+  const [compareWeekValue, setCompareWeekValue] = useState(() => toISOWeekValue(addDays(weekStart(new Date()), -7)))
+  const compareWeekStart = useMemo(
+    () => fromISOWeekValue(compareWeekValue) ?? addDays(curWeekStart, -7),
+    [compareWeekValue, curWeekStart]
+  )
+  const currentLatencyHistogram = useMemo(() => genLatencyHistogramForWeek(curWeekStart, nonce), [curWeekStart, nonce])
+  const compareLatencyHistogram = useMemo(() => genLatencyHistogramForWeek(compareWeekStart, nonce), [compareWeekStart, nonce])
+  const latencyChartData = useMemo(
+    () =>
+      currentLatencyHistogram.buckets.map((b, i) => ({
+        label: b.label,
+        current: b.count,
+        compare: compareLatencyHistogram.buckets[i]?.count ?? 0,
+      })),
+    [currentLatencyHistogram, compareLatencyHistogram]
+  )
 
   const totalQuestions = rangeSeries.reduce((sum, d) => sum + d.value, 0)
   const activeDoctors = 2 + Math.round(seededRandom(`doctors-${range}-${nonce}`) * 14)
   const satisfaction = 78 + Math.round(seededRandom(`sat-${range}-${nonce}`) * 20)
+  const errorRate = (1 + seededRandom(`err-${range}-${nonce}`) * 4).toFixed(1)
 
   const kpis = [
     {
@@ -155,6 +253,13 @@ export default function StatsPage() {
       sub: 'Trên tổng phản hồi',
       color: '#6D5FE0',
       icon: ThumbsUp,
+    },
+    {
+      label: 'Tỷ lệ lỗi',
+      value: `${errorRate}%`,
+      sub: 'Trên tổng lượt gọi',
+      color: '#E0463B',
+      icon: AlertTriangle,
     },
   ]
 
@@ -209,7 +314,7 @@ export default function StatsPage() {
         </section>
 
         {/* KPI ROW */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
           {kpis.map((k) => {
             const Icon = k.icon
             return (
@@ -255,29 +360,159 @@ export default function StatsPage() {
           <Card className="p-3">
             <h3 className="flex items-center gap-1.5 text-[13px] font-bold text-foreground mb-1.5">
               <PieChartIcon size={14} className="text-primary" />
-              Tỷ lệ đánh giá câu trả lời
+              Tỷ lệ trả lời câu hỏi
             </h3>
+            <div className="grid grid-cols-2 gap-1">
+              <div>
+                <div className="text-[11px] font-semibold text-muted-foreground mb-0.5 text-center">% đã đánh giá</div>
+                <div className="h-[160px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={ratedDistribution}
+                        dataKey="value"
+                        nameKey="label"
+                        innerRadius={32}
+                        outerRadius={55}
+                        paddingAngle={2}
+                      >
+                        {ratedDistribution.map((f) => (
+                          <Cell key={f.key} fill={f.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                        formatter={(value: number) => [`${value}%`, '']}
+                      />
+                      <Legend wrapperStyle={{ fontSize: 10 }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] font-semibold text-muted-foreground mb-0.5 text-center">Tỷ lệ đánh giá hiện tại</div>
+                <div className="h-[160px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={feedbackDistribution}
+                        dataKey="value"
+                        nameKey="label"
+                        innerRadius={32}
+                        outerRadius={55}
+                        paddingAngle={2}
+                      >
+                        {feedbackDistribution.map((f) => (
+                          <Cell key={f.key} fill={f.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{ fontSize: 12, borderRadius: 8 }}
+                        formatter={(value: number) => [`${value}%`, '']}
+                      />
+                      <Legend wrapperStyle={{ fontSize: 10 }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </section>
+
+        {/* CHART: phân bố độ trễ trả lời (histogram dạng line), so sánh tuần này vs tuần chọn */}
+        <section className="mb-2.5">
+          <Card className="p-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap mb-1">
+              <h3 className="flex items-center gap-1.5 text-[13px] font-bold text-foreground m-0">
+                <Clock size={14} className="text-primary" />
+                Phân bố độ trễ trả lời
+              </h3>
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-medium text-muted-foreground">So sánh với tuần</span>
+                <input
+                  type="week"
+                  value={compareWeekValue}
+                  onChange={(e) => e.target.value && setCompareWeekValue(e.target.value)}
+                  max={toISOWeekValue(addDays(curWeekStart, -7))}
+                  className="px-2 py-1 border border-border rounded-md bg-card text-[12px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/30 transition-colors"
+                />
+              </div>
+            </div>
+            <div className="flex items-center gap-3 flex-wrap mb-1.5 text-[11.5px] font-semibold">
+              <span className="flex items-center gap-1" style={{ color: '#3B63E0' }}>
+                <span className="w-2 h-2 rounded-full inline-block" style={{ background: '#3B63E0' }} />
+                Tuần này ({currentLatencyHistogram.weekLabel})
+              </span>
+              <span className="flex items-center gap-1" style={{ color: '#9AA3B8' }}>
+                <span className="w-2 h-2 rounded-full inline-block" style={{ background: '#9AA3B8' }} />
+                Tuần so sánh ({compareLatencyHistogram.weekLabel})
+              </span>
+            </div>
             <div className="h-[190px]">
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={feedbackDistribution}
-                    dataKey="value"
-                    nameKey="label"
-                    innerRadius={40}
-                    outerRadius={65}
-                    paddingAngle={2}
-                  >
-                    {feedbackDistribution.map((f) => (
-                      <Cell key={f.key} fill={f.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{ fontSize: 12, borderRadius: 8 }}
-                    formatter={(value: number) => [`${value}%`, '']}
+                <LineChart data={latencyChartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 9, fill: 'currentColor' }}
+                    className="text-muted-foreground"
+                    interval={0}
+                    angle={-45}
+                    textAnchor="end"
+                    height={38}
                   />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                </PieChart>
+                  <YAxis tick={{ fontSize: 11, fill: 'currentColor' }} className="text-muted-foreground" allowDecimals={false} />
+                  <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
+                  <ReferenceLine
+                    segment={[
+                      { x: compareLatencyHistogram.avgBucketLabel, y: 0 },
+                      { x: compareLatencyHistogram.avgBucketLabel, y: compareLatencyHistogram.avgBucketCount },
+                    ]}
+                    stroke="#9AA3B8"
+                    strokeWidth={1.5}
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `${compareLatencyHistogram.avgLatency.toFixed(1)}s TB`,
+                      position: 'top',
+                      fill: '#9AA3B8',
+                      fontSize: 10,
+                      fontWeight: 600,
+                    }}
+                  />
+                  <ReferenceLine
+                    segment={[
+                      { x: currentLatencyHistogram.avgBucketLabel, y: 0 },
+                      { x: currentLatencyHistogram.avgBucketLabel, y: currentLatencyHistogram.avgBucketCount },
+                    ]}
+                    stroke="#3B63E0"
+                    strokeWidth={1.5}
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `${currentLatencyHistogram.avgLatency.toFixed(1)}s TB`,
+                      position: 'top',
+                      fill: '#3B63E0',
+                      fontSize: 10,
+                      fontWeight: 600,
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="compare"
+                    name={compareLatencyHistogram.weekLabel}
+                    stroke="#9AA3B8"
+                    strokeWidth={2}
+                    strokeDasharray="4 4"
+                    dot={{ r: 2 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="current"
+                    name="Tuần này"
+                    stroke="#3B63E0"
+                    strokeWidth={2.5}
+                    dot={{ r: 3 }}
+                  />
+                </LineChart>
               </ResponsiveContainer>
             </div>
           </Card>

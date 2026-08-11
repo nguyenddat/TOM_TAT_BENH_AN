@@ -21,19 +21,19 @@ export default function Header() {
     localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light')
   }, [dark])
 
-  const onHome = location.pathname === '/'
-  const onStats = location.pathname === '/thong-ke'
+  const onHome = location.pathname.startsWith('/patient')
+  const onStats = location.pathname === '/dashboard' || location.pathname === '/'
 
   const navTabs = (
     <>
       <button
-        onClick={() => { setMobileOpen(false); navigate('/thong-ke') }}
+        onClick={() => { setMobileOpen(false); navigate('/dashboard') }}
         className={`px-2.5 py-1.5 rounded-md text-[13px] font-semibold transition-colors text-left ${onStats ? 'text-primary bg-primary-container' : 'text-on-surface-variant bg-transparent'}`}
       >
         Thống kê
       </button>
       <button
-        onClick={() => { setMobileOpen(false); navigate('/') }}
+        onClick={() => { setMobileOpen(false); navigate('/patient') }}
         className={`px-2.5 py-1.5 rounded-md text-[13px] font-semibold transition-colors text-left ${onHome ? 'text-primary bg-primary-container' : 'text-on-surface-variant bg-transparent'}`}
       >
         Bệnh án
@@ -49,7 +49,9 @@ export default function Header() {
   )
 
   return (
-    <header className="bg-surface-bright border-b border-outline-variant sticky top-0 z-30">
+    <header
+      className="bg-surface-bright border-b border-outline-variant sticky top-0 z-30"
+    >
       <div className="flex items-center gap-3 lg:gap-6 px-3 sm:px-4 lg:px-6 py-2">
         <div className="flex items-center gap-2 flex-none cursor-pointer" onClick={() => { setMobileOpen(false); navigate('/') }}>
           <svg width="28" height="28" viewBox="0 0 100 100" className="flex-none">
